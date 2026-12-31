@@ -39,6 +39,8 @@
 - [SDDM](https://man.archlinux.org/man/sddm.conf.5.en)은 기본값, 배포판 설정, 관리자 설정과 `/etc/sddm.conf`를 순서대로 확인합니다. `breeze`, `breeze-fedora`, `kubuntu` 또는 같은 디렉터리의 해당 테마로 연결되는 `debian-theme`·`ubuntu-theme`만 고려합니다. `/usr/share/sddm/themes/<테마>/theme.conf.user`의 `[General] background`와 지원되는 경우 `type`만 편집합니다. QML이나 로그인 화면 실행 파일은 설치하지 않습니다.
 - 패키지가 설치되어 있어도 활성 또는 설정된 관리자를 식별하지 못하면 해당 항목을 건너뜁니다. 현재 로그인 화면이 바뀌지 않으면 재부팅 후 확인하세요.
 
+Ubuntu 24.04에 Kubuntu 설정만 추가한 최소 설치에서는 기본 SDDM 테마가 가리키는 `/usr/share/wallpapers/KubuntuLight/contents/images/5120x2880.png`가 없을 수 있습니다. 이 경우 원래 설정을 복원해도 배경이 흰색으로 표시됩니다. 기본 이미지를 제공하는 `kubuntu-wallpapers` 패키지와 테마의 `background` 경로를 확인하세요. Dollarbird는 이 패키지를 설치하거나 원래 테마 파일을 수정하지 않습니다.
+
 ### 부팅
 
 설치된 `bgrt.plymouth`의 `two-step` 모듈과 `UseFirmwareBackground=true`를 확인합니다. 배포판이 공급한 암호 입력 칸·자물쇠·키보드·스피너 PNG와 설정을 별도 테마에 복사합니다. 이름과 이미지 경로를 구분하고 `watermark.png`를 Dollarbird 로고로 둡니다. 펌웨어 로고, 디스크 키, `crypttab`과 커널 옵션을 수정하지 않습니다.

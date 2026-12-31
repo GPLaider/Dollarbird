@@ -11,7 +11,7 @@
 | Ubuntu 24.04.5 LTS, Kubuntu 설정 | `6.8.0-155-generic` | 5.27.12, SDDM 0.20.0 `kubuntu` | mkinitramfs, update-alternatives | Xvfb |
 | Debian 13 trixie generic | `6.12.123+deb13-amd64` | 6.3.6, SDDM 0.21.0 `debian-theme` → Breeze | mkinitramfs | Xvfb |
 
-Arch에서 관리자 미선택, 실행 커널 모듈 누락, `plymouth` 훅 누락 상태를 각각 확인했습니다. 게스트 설정 단계에서만 관리자를 활성화하고 필요한 훅을 준비했습니다. Ubuntu는 `kubuntu-settings-desktop`과 SDDM을 사용했습니다. 실제 배포판 ID는 `ubuntu`였으며 별도 `kubuntu` ID는 테스트용 파일 트리로 검증했습니다.
+Fedora Cloud는 콘솔 부팅이 기본이라 재부팅 후 게스트에서 Plasma Login 서비스를 직접 시작했습니다. Arch에서 관리자 미선택, 실행 커널 모듈 누락, `plymouth` 훅 누락 상태를 각각 확인했습니다. 게스트 설정 단계에서만 관리자를 활성화하고 필요한 훅을 준비했습니다. Ubuntu는 `kubuntu-settings-desktop`과 SDDM을 사용했습니다. 실제 배포판 ID는 `ubuntu`였으며 별도 `kubuntu` ID는 테스트용 파일 트리로 검증했습니다.
 
 ## 실증한 범위
 
@@ -54,7 +54,17 @@ python3 -B -m unittest discover -s tests -v
 curl -fsSL http://127.0.0.1:8787/install.sh | sh -s -- --local-http 8787 plan
 ```
 
-## 공개 Raw 시험 절차
+## 공개 Raw 검증
+
+[공개 시점의 설치기](https://github.com/GPLaider/Dollarbird/blob/d82c38b72d9d99164e6385c96aa432ef17f08a7d/install.sh)로 네 게스트에서 GitHub 인증 없이 검사했습니다. `main/install.sh`와 [고정 설치기](OPERATIONS.md#설치기까지-고정하기)는 같은 SHA-256이었습니다.
+
+- Fedora의 가상 Wayland 세션에서 README의 한 줄 명령을 그대로 실행하고 터미널에서 `all`과 `y`를 입력했습니다. 다시 실행해 `r`로 배경만 제거한 뒤 나머지 두 항목이 유지되는지 확인했습니다. 재부팅 후 같은 메뉴에서 로그인과 부팅을 제거했습니다.
+- 나머지 세 게스트에서 `sh -s -- apply login boot --yes`와 `sh -s -- restore login boot --yes`로 공개 설치기를 실행했습니다. 실제 Plasma 세션에서도 공개 URL로 배경을 적용하고 제거했습니다.
+- 네 게스트에서 적용과 제거 후 각각 재부팅해 로그인 관리자의 동작과 배경을 확인했습니다. 별도로 시스템 작업을 강제 종료한 뒤 공개 설치기의 `recover --yes`로 기존 파일과 부팅 이미지 해시가 복구됐습니다.
+- 최소 Ubuntu 게스트는 [Kubuntu 기본 배경 파일이 누락된 상태](OPERATIONS.md#로그인)와 `kubuntu-wallpapers` 24.04.2를 준비한 상태를 각각 확인했습니다. 두 경우 모두 원래 설정이 복원됐고, 후자의 재부팅 화면에서 Kubuntu 기본 배경을 확인했습니다.
+- 각 게스트의 기본 Python에서 같은 테스트 32개를 실행했습니다. Fedora 3.15, Arch 3.14, Ubuntu 3.12, Debian 3.13에서 모두 통과했습니다.
+
+### 다시 시험하기
 
 폐기 가능한 가상 머신을 준비하고 [README](../README.md#시작하기)의 한 줄 명령을 일반 계정에서 실행합니다. 사용자용 curl 설정과 GitHub 인증이 없는지 확인합니다. 번호를 고르고 변경 목록을 확인한 뒤 승인합니다. `status`와 initramfs 목록을 확인하고 같은 항목을 다시 적용해 `Nothing to change.`를 확인합니다. 재부팅하여 로그인 화면을 확인하고 `r`로 같은 항목을 원복합니다. `recover`는 중단된 기록이 있을 때만 별도로 수행합니다.
 
