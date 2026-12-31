@@ -311,7 +311,7 @@ class InstallationTests(unittest.TestCase):
         with fixture() as (probe, kit, _):
             cfg = probe.path(detect.PLY_CONF)
             original = cfg.read_bytes()
-            kit.state.mkdir(parents=True)
+            kit.state.mkdir(mode=0o755, parents=True)
             kit.journal.begin([cfg], None)
             cfg.write_bytes(b"partial")
             with self.assertRaisesRegex(storage.Error, "interrupted"):
@@ -320,6 +320,14 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(cfg.read_bytes(), original)
             self.assertFalse(kit.journal.path.exists())
             kit.execute("recover", {})
+
+    def test_group_writable_state_rejected_even_with_matching_owner(self):
+        with fixture() as (_, kit, _):
+            kit.state.mkdir(parents=True)
+            kit.state.chmod(0o775)
+            with self.assertRaisesRegex(storage.Error, "Unsafe backup directory"):
+                kit.execute("apply", plan(kit, names=["login"]))
+            self.assertFalse(kit.journal.path.exists())
 
     def test_existing_wp_changes_survive_uninstall(self):
         with fixture() as (_, _, desk):
